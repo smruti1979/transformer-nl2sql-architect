@@ -1,53 +1,55 @@
 import time
 from typing import List
-import torch
+import numpy as np
+import onnxruntime as ort
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 from src.data.dataset import format_nl2sql_input
 from src.data.tokenizer import SQLBPETokenizer
-from src.model.transformer import Seq2SeqTransformer
 
-app = FastAPI(title="NL2SQL Transformer Inference Service")
-
+app = FastAPI(title="NL2SQL ONNX Transformer Inference Service")
 
 class QueryRequest(BaseModel):
     question: str
     columns: List[str]
-    beam_size: int = 1
-
+    max_new_tokens: int = 96
 
 class QueryResponse(BaseModel):
     sql: str
     latency_ms: float
     tokens_generated: int
 
-
-# Load artifacts at startup
 TOKENIZER = SQLBPETokenizer.load("artifacts/bpe_tokenizer.json")
-CKPT = torch.load("artifacts/best.pt", map_location="cpu", weights_only=False)
-MODEL = Seq2SeqTransformer(CKPT["config"])
-MODEL.load_state_dict(CKPT["model_state"])
-MODEL.eval()
+ENC_SESSION = ort.InferenceSession("artifacts/onnx/encoder.onnx", providers=["CPUExecutionProvider"])
+DEC_SESSION = ort.InferenceSession("artifacts/onnx/decoder.onnx", providers=["CPUExecutionProvider"])
 
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "runtime": "onnxruntime"}
 
 @app.post("/generate", response_model=QueryResponse)
 def generate_sql(req: QueryRequest) -> QueryResponse:
     prompt = format_nl2sql_input(req.question, req.columns)
-    src_ids = torch.tensor([TOKENIZER.encode(prompt)], dtype=torch.long)
+    src_ids = np.array([TOKENIZER.encode(prompt)], dtype=np.int64)
 
     t0 = time.perf_counter()
-    if req.beam_size > 1:
-        out_ids = MODEL.generate_beam_search(src_ids, beam_size=req.beam_size, max_new_tokens=96)
-    else:
-        out_ids = MODEL.generate_greedy(src_ids, max_new_tokens=96, use_cache=True)
-    latency_ms = (time.perf_counter() - t0) * 1000
+    encoder_out = ENC_SESSION.run(None, {"src_ids": src_ids})[0]
 
-    token_list = out_ids[0].tolist()
-    sql_str = TOKENIZER.decode(token_list, skip_special_tokens=True)
+    generated = [TOKENIZER.bos_id]
+    for _ in range(req.max_new_tokens):
+        tgt_ids = np.array([generated], dtype=np.int64)
+        logits = DEC_SESSION.run(None, {"tgt_ids": tgt_ids, "encoder_out": encoder_out})[0]
+        next_token = int(np.argmax(logits[0, -1, :]))
+        generated.append(next_token)
+        if next_token == TOKENIZER.eos_id:
+            break
+
+    latency_ms = (time.perf_counter() - t0) * 1000
+    sql_str = TOKENIZER.decode(generated, skip_special_tokens=True)
 
     return QueryResponse(
         sql=sql_str,
         latency_ms=round(latency_ms, 2),
-        tokens_generated=len(token_list),
+        tokens_generated=len(generated) - 1,
     )
