@@ -1,4 +1,5 @@
 # Custom Transformer Engine & Low-Latency Inference Pipeline (NL-to-SQL)
+![CI Status](https://github.com/smruti1979/transformer-nl2sql-architect/actions/workflows/ci.yml/badge.svg)
 
 A modular, from-scratch PyTorch implementation of **Vaswani et al. (*"Attention Is All You Need"*)** engineered as a production-grade sequence-to-sequence inference system for **Natural Language-to-SQL (NL2SQL)** generation.
 
@@ -119,10 +120,12 @@ curl -X POST "http://localhost:8000/generate" \
 
 *Run `python benchmarks/profile_latency.py` and populate with your measured T4 output:*
 
+
 | Batch Size | No-Cache Latency (ms) | KV-Cache Latency (ms) | Speedup | Peak VRAM (MB) |
 | :--- | :---: | :---: | :---: | :---: |
-| **1** | `--.--` | `--.--` | `--.-x` | `--.-` |
-| **8** | `--.--` | `--.--` | `--.-x` | `--.-` |
-| **32** | `--.--` | `--.--` | `--.-x` | `--.-` |
+| **1** | `361.85` | `288.78` | `1.25x` | `234.8` |
+| **8** | `423.15` | `308.03` | `1.37x` | `245.3` |
+| **32** | `487.50` | `347.11` | `1.40x` | `285.4` |
+
 
 See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for full memory complexity analysis, Pre-LN vs. Post-LN training dynamics, and serving trade-offs.
