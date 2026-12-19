@@ -1,0 +1,11 @@
+.git
+.github
+.pytest_cache
+__pycache__
+*.pyc
+notebooks/
+tests/
+benchmarks/
+artifacts/checkpoints/latest.pt
+.venv
+venv

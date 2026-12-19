@@ -1,0 +1,36 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Model Weights, Tokenizers & Large Binary Artifacts
+artifacts/
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+
+# Data & Checkpoints
+data/
+datasets/
+checkpoints/
+wandb/
+mlruns/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

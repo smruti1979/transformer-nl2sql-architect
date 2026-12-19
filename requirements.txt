@@ -1,0 +1,13 @@
+# Web Serving & Validation
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+
+# Tokenization & Numerical Runtime
+tokenizers==0.21.0
+numpy==1.26.4
+onnxruntime==1.20.1
+
+# PyTorch (CPU-only wheel for lightweight model loading / fallback)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
