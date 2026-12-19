@@ -20,7 +20,7 @@ artifacts/
 *.safetensors
 
 # Data & Checkpoints
-data/
+/data/
 datasets/
 checkpoints/
 wandb/
