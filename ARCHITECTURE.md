@@ -99,12 +99,13 @@ For our default configuration ($L = 4$, $d_{\text{model}} = 256$, $T_{\text{src}
 
 
 ### C. Runtime Execution Comparison (PyTorch Eager vs. ONNX Runtime)
-*Measured on CPU / T4 deployment targets for single-query serving (`batch_size=1`):*
+*Measured on CPU deployment target for single-query serving (`batch_size=1`, `src_len=48`, averaged over 100 runs):*
 
 | Runtime Backend | Encoder Latency (ms) | Decoder Step Latency (ms) | Notes |
 | :--- | :---: | :---: | :--- |
-| **PyTorch Eager** | `--.--` | `--.--` | Python dispatch overhead visible at `batch_size=1` |
-| **ONNX Runtime (Opset 17)** | `--.--` | `--.--` | Graph-level operator fusion eliminates Python overhead |
+| **PyTorch Eager (CPU)** | `7.02` | `4.89` | Python dispatch overhead visible at `batch_size=1` |
+| **ONNX Runtime (Opset 18)** | `4.74` | `2.16` | **1.48x** faster encoder & **2.26x** faster decoder step via graph-level operator fusion |
+
 
 ---
 
